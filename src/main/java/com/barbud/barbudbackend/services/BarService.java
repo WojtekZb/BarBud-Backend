@@ -3,7 +3,6 @@ package com.barbud.barbudbackend.services;
 import com.barbud.barbudbackend.interfaces.IBarRepo;
 import com.barbud.barbudbackend.requests.BarDetailsRequest;
 import com.barbud.barbudbackend.requests.CreateBarRequest;
-import com.barbud.barbudbackend.requests.GetBarsRequest;
 import com.barbud.barbudbackend.requests.UpdateBarRequest;
 import com.barbud.barbudbackend.responses.BarDetailsResponse;
 import com.barbud.barbudbackend.responses.Ingredients;
@@ -36,8 +35,8 @@ public class BarService {
         return barRepo.createBarWithIngredients(request.getUserId(), cleanedName, request.getIngredientIds());
     }
 
-    public List<BarResponse> getAllBarsByUserId(GetBarsRequest request) {
-        return barRepo.getAllBarsByUserId(request.getUserId());
+    public List<BarResponse> getAllBarsByUserId(Long userId) {
+        return barRepo.getAllBarsByUserId(userId);
     }
 
     public BarDetailsResponse getBarDetails(BarDetailsRequest request) {
