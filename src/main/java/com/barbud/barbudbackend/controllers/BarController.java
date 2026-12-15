@@ -30,62 +30,38 @@ public class BarController {
     }
 
     @GetMapping("/bar/ingredients")
-    public List<Ingredients> allIngredients() {
+    public List<Ingredients> allIngredients(@Valid @RequestHeader("Authorization") String authHeader) {
+        requireValidAccessToken(authHeader);
         return barService.getAllIngredients();
     }
 
     @PostMapping("/bar/create")
     public MessageResponse createBar(@Valid @RequestHeader("Authorization") String authHeader, @RequestBody CreateBarRequest request) {
 
-        String token = extractToken(authHeader);
-
-        Long userId = jwtService.extractUserId(token);
-
-        if (!"access".equals(jwtService.extraxtTokenType(token)) || !userId.equals(request.getUserId()) || !jwtService.isTokenValid(token)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid token");
-        }
-
+        requireValidAccessToken(authHeader);
         String response = barService.createBarWithIngredients(request);
         return new MessageResponse(response);
     }
 
     @PostMapping("/bar/my-bars")
-    public List<BarResponse> getMyBars(@Valid @RequestHeader("Authorization") String authHeader, @RequestBody MyBarsRequest request) {
+    public List<BarResponse> getMyBars(@Valid @RequestHeader("Authorization") String authHeader) {
 
-        String token = extractToken(authHeader);
+        requireValidAccessToken(authHeader);
 
-        Long userId = jwtService.extractUserId(token);
-
-        if (!"access".equals(jwtService.extraxtTokenType(token)) || !userId.equals(request.getUserId()) || !jwtService.isTokenValid(token)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid token");
-        }
-
-        return barService.getAllBarsByUserId(userId);
+        return barService.getAllBarsByUserId(jwtService.extractUserId(extractToken(authHeader)));
     }
 
     @PostMapping("/bar/details")
     public BarDetailsResponse getBarDetails(@Valid @RequestHeader("Authorization") String authHeader, @RequestBody BarDetailsRequest request) {
 
-        String token = extractToken(authHeader);
-
-        Long userId = jwtService.extractUserId(token);
-
-        if (!"access".equals(jwtService.extraxtTokenType(token)) || !userId.equals(request.getUserId()) || !jwtService.isTokenValid(token)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid token");
-        }
+        requireValidAccessToken(authHeader);
         return barService.getBarDetails(request);
     }
 
     @PutMapping("/bar/update")
     public MessageResponse updateBar(@Valid @RequestHeader("Authorization") String authHeader, @RequestBody UpdateBarRequest request) {
 
-        String token = extractToken(authHeader);
-
-        Long userId = jwtService.extractUserId(token);
-
-        if (!"access".equals(jwtService.extraxtTokenType(token)) || !userId.equals(request.getUserId()) || !jwtService.isTokenValid(token)) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid token");
-        }
+        requireValidAccessToken(authHeader);
 
         String response = barService.updateBar(request);
         return new MessageResponse(response);
@@ -96,5 +72,14 @@ public class BarController {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid Authorization header");
         }
         return authHeader.substring(7); // length of "Bearer "
+    }
+
+    private void requireValidAccessToken(String authHeader) {
+        String token = extractToken(authHeader);
+
+        if (!jwtService.isTokenValid(token)
+                || !"access".equals(jwtService.extraxtTokenType(token))) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid token");
+        }
     }
 }

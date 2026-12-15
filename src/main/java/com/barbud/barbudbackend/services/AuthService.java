@@ -5,8 +5,10 @@ import com.barbud.barbudbackend.requests.LoginRequest;
 import com.barbud.barbudbackend.requests.RefreshRequest;
 import com.barbud.barbudbackend.requests.RegisterRequest;
 import com.barbud.barbudbackend.responses.LoginResponse;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 
@@ -61,24 +63,13 @@ public class AuthService {
             authRepo.saveRefreshToken(request.getEmail(), refreshToken, refreshTokenExpiry);
 
             return new LoginResponse(
-                    "You're logged in",
                     userId,
                     username,
                     accessToken,
-                    accessTokenExpiry,
-                    refreshToken,
-                    refreshTokenExpiry
+                    refreshToken
             );
         }
-        else return new LoginResponse(
-                "email or password invalid",
-                null,
-                null,
-                null,
-                null,
-                null,
-                null
-        );
+        else throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid Authorization header");
     }
 
     public String register(RegisterRequest request){
@@ -89,55 +80,29 @@ public class AuthService {
         else return "User couldnt be added.";
     }
 
-    public LoginResponse refresh(RefreshRequest request){
+    public LoginResponse refresh(String token){
 
-        String email = jwtService.extractEmail(request.getRefreshToken());
-        Long userId = jwtService.extractUserId(request.getRefreshToken());
+        String email = jwtService.extractEmail(token);
+        Long userId = jwtService.extractUserId(token);
         String username = authRepo.usernameLookup(email).orElse(null);
 
         String savedRefreshToken = authRepo.refreshTokenLookup(email).orElse(null);
 
-        LocalDateTime savedRefreshTokenExpiry = authRepo.refreshTokenExpiryLookup(email).orElse(null);
-
-        if (savedRefreshTokenExpiry == null ||savedRefreshTokenExpiry.isBefore(LocalDateTime.now())) {
-            return new LoginResponse(
-                    "Refresh token expitred",
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    null
-            );
-        }
-
-        if (!request.getRefreshToken().equals(savedRefreshToken)) {
-            return new LoginResponse(
-                    "Tokens don't match",
-                    null,
-                    null,
-                    null,
-                    null,
-                    null,
-                    null
-            );
+        if (token.equals(savedRefreshToken)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid Authorization header");
         }
 
         String AccessToken = jwtService.generateAccessToken(userId, email);
-        LocalDateTime accessExpiry = LocalDateTime.now().plusHours(1);
         String RefreshToken = jwtService.generateRefreshToken(userId, email);
         LocalDateTime RefreshExpiry = LocalDateTime.now().plusDays(30);
 
         authRepo.saveRefreshToken(email, RefreshToken, RefreshExpiry);
 
         return new LoginResponse(
-                "Tokens refreshed",
                 userId,
                 username,
                 AccessToken,
-                accessExpiry,
-                RefreshToken,
-                RefreshExpiry
+                RefreshToken
         );
     }
 }
