@@ -83,4 +83,8 @@ public class JwtService {
     public Long extractUserId(String token) {
         return extractAllClaims(token).get("userId", Long.class);
     }
+
+    public String extraxtTokenType(String token) {
+        return extractAllClaims(token).get("tokenType", String.class);
+    }
 }

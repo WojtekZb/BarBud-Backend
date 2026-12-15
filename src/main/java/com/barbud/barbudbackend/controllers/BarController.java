@@ -2,6 +2,7 @@ package com.barbud.barbudbackend.controllers;
 
 import com.barbud.barbudbackend.requests.BarDetailsRequest;
 import com.barbud.barbudbackend.requests.CreateBarRequest;
+import com.barbud.barbudbackend.requests.MyBarsRequest;
 import com.barbud.barbudbackend.requests.UpdateBarRequest;
 import com.barbud.barbudbackend.responses.Ingredients;
 import com.barbud.barbudbackend.responses.MessageResponse;
@@ -34,27 +35,58 @@ public class BarController {
     }
 
     @PostMapping("/bar/create")
-    public MessageResponse createBar(@Valid @RequestBody CreateBarRequest request) {
+    public MessageResponse createBar(@Valid @RequestHeader("Authorization") String authHeader, @RequestBody CreateBarRequest request) {
+
+        String token = extractToken(authHeader);
+
+        Long userId = jwtService.extractUserId(token);
+
+        if (!"access".equals(jwtService.extraxtTokenType(token)) || !userId.equals(request.getUserId()) || !jwtService.isTokenValid(token)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid token");
+        }
+
         String response = barService.createBarWithIngredients(request);
         return new MessageResponse(response);
     }
 
     @PostMapping("/bar/my-bars")
-    public List<BarResponse> getMyBars(@Valid @RequestHeader("Authorization") String authHeader) {
+    public List<BarResponse> getMyBars(@Valid @RequestHeader("Authorization") String authHeader, @RequestBody MyBarsRequest request) {
 
         String token = extractToken(authHeader);
+
         Long userId = jwtService.extractUserId(token);
+
+        if (!"access".equals(jwtService.extraxtTokenType(token)) || !userId.equals(request.getUserId()) || !jwtService.isTokenValid(token)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid token");
+        }
 
         return barService.getAllBarsByUserId(userId);
     }
 
     @PostMapping("/bar/details")
-    public BarDetailsResponse getBarDetails(@Valid @RequestBody BarDetailsRequest request) {
+    public BarDetailsResponse getBarDetails(@Valid @RequestHeader("Authorization") String authHeader, @RequestBody BarDetailsRequest request) {
+
+        String token = extractToken(authHeader);
+
+        Long userId = jwtService.extractUserId(token);
+
+        if (!"access".equals(jwtService.extraxtTokenType(token)) || !userId.equals(request.getUserId()) || !jwtService.isTokenValid(token)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid token");
+        }
         return barService.getBarDetails(request);
     }
 
     @PutMapping("/bar/update")
-    public MessageResponse updateBar(@Valid @RequestBody UpdateBarRequest request) {
+    public MessageResponse updateBar(@Valid @RequestHeader("Authorization") String authHeader, @RequestBody UpdateBarRequest request) {
+
+        String token = extractToken(authHeader);
+
+        Long userId = jwtService.extractUserId(token);
+
+        if (!"access".equals(jwtService.extraxtTokenType(token)) || !userId.equals(request.getUserId()) || !jwtService.isTokenValid(token)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid token");
+        }
+
         String response = barService.updateBar(request);
         return new MessageResponse(response);
     }
