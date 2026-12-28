@@ -10,6 +10,7 @@ import java.util.List;
 
 @Getter
 @NoArgsConstructor
+@AllArgsConstructor
 public class UpdateBarRequest {
     @NotNull
     private Long userId;

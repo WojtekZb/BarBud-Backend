@@ -41,13 +41,10 @@ public class BarIntegrationTest {
                 .getContentAsString();
 
         return new LoginResponse(
-                JsonPath.read(response, "$.message"),
                 ((Number) JsonPath.read(response, "$.userId")).longValue(),
                 JsonPath.read(response, "$.username"),
                 JsonPath.read(response, "$.accessToken"),
-                LocalDateTime.parse(JsonPath.read(response, "$.accessExpiresIn")),
-                JsonPath.read(response, "$.refreshToken"),
-                LocalDateTime.parse(JsonPath.read(response, "$.refreshExpiresIn"))
+                JsonPath.read(response, "$.refreshToken")
         );
     }
 

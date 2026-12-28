@@ -1,17 +1,13 @@
 package com.barbud.barbudbackend.controllers;
 
 import com.barbud.barbudbackend.requests.LoginRequest;
-import com.barbud.barbudbackend.requests.RefreshRequest;
 import com.barbud.barbudbackend.requests.RegisterRequest;
 import com.barbud.barbudbackend.responses.LoginResponse;
 import com.barbud.barbudbackend.services.AuthService;
 import com.barbud.barbudbackend.services.JwtService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestHeader;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 @RestController
@@ -54,6 +50,12 @@ public class AuthController {
                 request.getPassword()
         );
         return authService.login(loginRequest);
+    }
+
+    @PutMapping("auth/logout")
+    public void logout(@Valid @RequestHeader("Authorization") String authHeader){
+        String token = extractToken(authHeader);
+        authService.logout(token);
     }
 
     private String extractToken(String authHeader) {

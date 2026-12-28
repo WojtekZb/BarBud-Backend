@@ -2,7 +2,6 @@ package com.barbud.barbudbackend.services;
 
 import com.barbud.barbudbackend.interfaces.IAuthRepo;
 import com.barbud.barbudbackend.requests.LoginRequest;
-import com.barbud.barbudbackend.requests.RefreshRequest;
 import com.barbud.barbudbackend.requests.RegisterRequest;
 import com.barbud.barbudbackend.responses.LoginResponse;
 import org.springframework.http.HttpStatus;
@@ -58,9 +57,9 @@ public class AuthService {
             String refreshToken = jwtService.generateRefreshToken(userId, request.getEmail());
 
             LocalDateTime refreshTokenExpiry = LocalDateTime.now().plusDays(30);
-            LocalDateTime accessTokenExpiry = LocalDateTime.now().plusHours(1);
+            String hashRefreshToken = passwordEncoder.encode(refreshToken);
 
-            authRepo.saveRefreshToken(request.getEmail(), refreshToken, refreshTokenExpiry);
+            authRepo.saveRefreshToken(request.getEmail(), hashRefreshToken, refreshTokenExpiry);
 
             return new LoginResponse(
                     userId,
@@ -88,7 +87,7 @@ public class AuthService {
 
         String savedRefreshToken = authRepo.refreshTokenLookup(email).orElse(null);
 
-        if (token.equals(savedRefreshToken)) {
+        if (!passwordEncoder.matches(token, savedRefreshToken)) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid Authorization header");
         }
 
@@ -104,5 +103,10 @@ public class AuthService {
                 AccessToken,
                 RefreshToken
         );
+    }
+
+    public void logout(String token){
+        String email = jwtService.extractEmail(token);
+        authRepo.logout(email);
     }
 }

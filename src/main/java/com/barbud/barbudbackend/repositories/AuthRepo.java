@@ -141,4 +141,14 @@ public class AuthRepo implements IAuthRepo {
             return Optional.empty();
         }
     }
+
+    @Override
+    public void logout(String email) {
+        String sql = """
+        UPDATE users
+        SET refresh_token = NULL
+        WHERE LOWER(email) = LOWER(?)
+        """;
+        jdbcTemplate.update(sql, email);
+    }
 }

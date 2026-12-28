@@ -64,14 +64,10 @@ class AuthServiceTest {
         // Assert
         assertNotNull(response);
 
-        assertEquals("You're logged in", response.getMessage());
         assertEquals(1L, response.getUserId());
         assertEquals("Wojtek", response.getUsername());
         assertEquals("fake-access-token", response.getAccessToken());
         assertEquals("fake-refresh-token", response.getRefreshToken());
-
-        assertNotNull(response.getAccessExpiresIn());
-        assertNotNull(response.getRefreshExpiresIn());
     }
 
     @Test
@@ -96,19 +92,16 @@ class AuthServiceTest {
         // Assert
         assertNotNull(response);
 
-        assertEquals("email or password invalid", response.getMessage());
         assertNull(response.getUserId());
         assertNull(response.getUsername());
         assertNull(response.getAccessToken());
-        assertNull(response.getAccessExpiresIn());
         assertNull(response.getRefreshToken());
-        assertNull(response.getRefreshExpiresIn());
     }
 
     @Test
     void refresh_WithValidRefreshToken_ReturnsNewLoginResponse() {
         //Arrange
-        RefreshRequest request = new RefreshRequest("old-refresh-token");
+        String token = "old-refresh-token";
 
         when(jwtService.extractEmail("old-refresh-token"))
                 .thenReturn("admin@example.com");
@@ -132,23 +125,20 @@ class AuthServiceTest {
                 .thenReturn("new-refresh-token");
 
         //Act
-        LoginResponse response = authService.refresh(request);
+        LoginResponse response = authService.refresh(token);
 
         //Assert
-        assertEquals("Tokens refreshed", response.getMessage());
         assertEquals(1L, response.getUserId());
         assertEquals("wojtek", response.getUsername());
         assertEquals("new-access-token", response.getAccessToken());
-        assertNotNull(response.getAccessExpiresIn());
         assertEquals("new-refresh-token", response.getRefreshToken());
-        assertNotNull(response.getRefreshExpiresIn());
 
     }
 
     @Test
     void refresh_WithExpiredRefreshToken_ReturnsExpiredResponse() {
         // Arrange
-        RefreshRequest request = new RefreshRequest("expired-refresh-token");
+        String token = "old-refresh-token";
 
         when(jwtService.extractEmail("expired-refresh-token"))
                 .thenReturn("test@example.com");
@@ -166,17 +156,14 @@ class AuthServiceTest {
                 .thenReturn(Optional.of(LocalDateTime.now().minusDays(1)));
 
         // Act
-        LoginResponse response = authService.refresh(request);
+        LoginResponse response = authService.refresh(token);
 
         // Assert
         assertNotNull(response);
 
-        assertEquals("Refresh token expitred", response.getMessage());
         assertNull(response.getUserId());
         assertNull(response.getUsername());
         assertNull(response.getAccessToken());
-        assertNull(response.getAccessExpiresIn());
         assertNull(response.getRefreshToken());
-        assertNull(response.getRefreshExpiresIn());
     }
 }

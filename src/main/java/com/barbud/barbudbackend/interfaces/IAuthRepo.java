@@ -15,6 +15,8 @@ public interface IAuthRepo {
 
     String saveRefreshToken(String email, String refreshTokenHash, LocalDateTime refreshTokenExpiry);
 
+    void logout(String email);
+
     Optional<String> refreshTokenLookup(String email);
     Optional<LocalDateTime> refreshTokenExpiryLookup(String email);
 }
