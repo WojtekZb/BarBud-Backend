@@ -6,7 +6,7 @@ services:
     environment:
       POSTGRES_DB: barbud_app
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres
+      POSTGRES_PASSWORD: ${DB_ADMIN_PASSWORD}   # changed
     ports:
       - "127.0.0.1:5433:5432"
     volumes:
@@ -23,8 +23,8 @@ services:
       - barbud-db
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://barbud-db:5432/barbud_app
-      SPRING_DATASOURCE_USERNAME: postgres
-      SPRING_DATASOURCE_PASSWORD: postgres
+      SPRING_DATASOURCE_USERNAME: barbud_api   # changed
+      SPRING_DATASOURCE_PASSWORD: ${DB_APP_PASSWORD}   # changed
       JWT_SECRET: ${JWT_SECRET}
     ports:
       - "127.0.0.1:8080:8080"
